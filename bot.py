@@ -12,7 +12,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_GROUP_ID = -1005752150791
 # =================
 
-API_URL = f"https://telegram.org{BOT_TOKEN}"
+API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
 logging.basicConfig(level=logging.INFO)
 
 conn = sqlite3.connect("users.db")
