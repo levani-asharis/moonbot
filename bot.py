@@ -1,16 +1,18 @@
 import json
 import logging
+import os
 import sqlite3
+import subprocess
 import time
 import urllib.error
 import urllib.request
 
 # === НАСТРОЙКИ ===
-BOT_TOKEN = "9273328716:AAE_GLKm9UgE-N5_ugpZV66nvb461I2t8vo"
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_GROUP_ID = -1005752150791
 # =================
 
-API_URL = f"https://api.telegram.org/bot{BOT_TOKEN}"
+API_URL = f"https://telegram.org{BOT_TOKEN}"
 logging.basicConfig(level=logging.INFO)
 
 conn = sqlite3.connect("users.db")
@@ -23,6 +25,15 @@ cursor.execute("""
     )
 """)
 conn.commit()
+
+
+def backup_db():
+    try:
+        subprocess.run(["git", "add", "users.db"], check=False)
+        subprocess.run(["git", "commit", "-m", "Save users.db"], check=False)
+        subprocess.run(["git", "push"], check=False)
+    except Exception as e:
+        logging.error(f"Backup error: {e}")
 
 
 def tg_call(method: str, data: dict = None):
@@ -60,6 +71,7 @@ def get_user_by_topic(topic_id: int):
 def save_user(user_id: int, topic_id: int) -> int:
     cursor.execute("INSERT INTO users (user_id, topic_id) VALUES (?, ?)", (user_id, topic_id))
     conn.commit()
+    backup_db()
     return cursor.lastrowid
 
 
@@ -100,6 +112,7 @@ def handle_private_message(msg: dict):
     if not copy_res.get("ok"):
         cursor.execute("DELETE FROM users WHERE user_id = ?", (user_id,))
         conn.commit()
+        backup_db()
         handle_private_message(msg)
 
 
@@ -133,7 +146,7 @@ def handle_group_reply(msg: dict):
 
 def main():
     tg_call("deleteWebhook", {"drop_pending_updates": True})
-    logging.info("Start polling (lightweight mode)")
+    logging.info("Start polling (lightweight + persistent DB mode)")
     offset = None
     while True:
         params = {"timeout": 25}
