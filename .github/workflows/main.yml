@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '0 */5 * * *'
 
+permissions:
+  contents: write
+
 jobs:
   bot:
     runs-on: ubuntu-latest
@@ -14,5 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Configure git
+        run: |
+          git config user.name "MoonBot"
+          git config user.email "bot@https://github.com"
       - name: Run bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
         run: timeout 18000 python bot.py || true
