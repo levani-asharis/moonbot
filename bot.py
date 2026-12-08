@@ -146,7 +146,7 @@ def handle_group_reply(msg: dict):
 
 def main():
     tg_call("deleteWebhook", {"drop_pending_updates": True})
-    logging.info("Start polling (lightweight + persistent DB mode)")
+    logging.info("Start polling (relay + persistent DB mode)")
     offset = None
     while True:
         params = {"timeout": 25}
@@ -165,6 +165,9 @@ def main():
                 elif chat.get("id") == ADMIN_GROUP_ID:
                     handle_group_reply(msg)
         else:
+            if "Conflict" in str(updates.get("error", "")):
+                logging.info("New instance started, stopping old instance.")
+                break
             time.sleep(3)
 
 
