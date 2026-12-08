@@ -3,7 +3,7 @@ name: Run MoonBot
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 */3 * * *'
+    - cron: '23 */2 * * *'
 
 permissions:
   contents: write
@@ -11,7 +11,7 @@ permissions:
 jobs:
   bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 250
+    timeout-minutes: 280
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,9 +20,8 @@ jobs:
       - name: Configure git
         run: |
           git config user.name "MoonBot"
-          git config user.email "bot@https://github.com"
+          git config user.email "bot@github.com"
       - name: Run bot
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-        run: timeout 14400 python bot.py || true
-        
+        run: timeout 16200 python bot.py || true
