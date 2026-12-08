@@ -146,6 +146,7 @@ def handle_group_reply(msg: dict):
 
 def main():
     tg_call("deleteWebhook", {"drop_pending_updates": True})
+    tg_call("getUpdates", {"offset": -1, "timeout": 1})
     logging.info("Start polling (relay + persistent DB mode)")
     offset = None
     while True:
